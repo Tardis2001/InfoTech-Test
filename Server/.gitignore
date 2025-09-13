@@ -1,0 +1,30 @@
+__history/
+__recovery/
+
+
+# Compiler-generated binaries
+*.dll
+*.bpl
+*.bpi
+*.dcp
+*.so
+*.apk
+*.drc
+*.map
+*.dres
+*.rsm
+*.tds
+*.dcu
+*.lib
+*.a
+*.o
+*.ocx
+
+Win64x/*
+
+# Local files
+*.local
+*.identcache
+*.projdata
+*.tvsconfig
+*.dsk

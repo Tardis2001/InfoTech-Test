@@ -1,0 +1,36 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{525A1FA9-6D97-4AF4-8532-383032D09DF9}</ProjectGuid>
+    </PropertyGroup>
+    <ItemGroup>
+        <Projects Include="InfoTech.cbproj">
+            <Dependencies/>
+        </Projects>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Default.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Default.Personality/>
+        </BorlandProject>
+    </ProjectExtensions>
+    <Target Name="InfoTech">
+        <MSBuild Projects="InfoTech.cbproj"/>
+    </Target>
+    <Target Name="InfoTech:Clean">
+        <MSBuild Projects="InfoTech.cbproj" Targets="Clean"/>
+    </Target>
+    <Target Name="InfoTech:Make">
+        <MSBuild Projects="InfoTech.cbproj" Targets="Make"/>
+    </Target>
+    <Target Name="Build">
+        <CallTarget Targets="InfoTech"/>
+    </Target>
+    <Target Name="Clean">
+        <CallTarget Targets="InfoTech:Clean"/>
+    </Target>
+    <Target Name="Make">
+        <CallTarget Targets="InfoTech:Make"/>
+    </Target>
+    <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
+</Project>
