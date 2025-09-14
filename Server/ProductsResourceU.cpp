@@ -1,4 +1,4 @@
-//---------------------------------------------------------------------------
+ï»¿//---------------------------------------------------------------------------
 #pragma hdrstop
 
 #include "ProductsResourceU.h"
@@ -19,11 +19,8 @@ __fastcall ProductsResourceU::ProductsResourceU(TComponent* Owner )
 }
 
 
-/*
- *
- */
-void ProductsResourceU::GetAllProducts(TEndpointContext* AContext, TEndpointRequest* ARequest, TEndpointResponse* AResponse)
-{
+void ProductsResourceU::GetAllProducts(TEndpointContext* AContext, TEndpointRequest* ARequest, TEndpointResponse* AResponse){
+
 
 	try{
 		std::unique_ptr<TFDQuery> query(new TFDQuery(nullptr));
@@ -45,7 +42,7 @@ void ProductsResourceU::GetAllProducts(TEndpointContext* AContext, TEndpointRequ
 			query->Next();
 		}
 		if (!jsonArray) {
-			AResponse->RaiseBadRequest("Não há nenhum produto");
+			AResponse->RaiseBadRequest("Nao ha nenhum produto");
             return;
 		}
 		AResponse->Body->SetValue(jsonArray,true);
@@ -60,7 +57,7 @@ void ProductsResourceU::GetProduct(TEndpointContext* AContext, TEndpointRequest*
 
     int productId = ARequest->Params->Values["id"].ToIntDef(0);
 	if(productId == 0){
-		AResponse->RaiseBadRequest("ID não informado");
+		AResponse->RaiseBadRequest("ID nao informado");
 		return;
 	}
 
@@ -72,7 +69,7 @@ void ProductsResourceU::GetProduct(TEndpointContext* AContext, TEndpointRequest*
 		query->Open();
 		if (query->IsEmpty())
         {
-            AResponse->RaiseNotFound("Produto não encontrado.");
+            AResponse->RaiseNotFound("Produto nao encontrado.");
             return;
 		}
 
@@ -91,13 +88,21 @@ void ProductsResourceU::GetProduct(TEndpointContext* AContext, TEndpointRequest*
 }
 void ProductsResourceU::PostProduct(TEndpointContext* AContext, TEndpointRequest* ARequest, TEndpointResponse* AResponse){
 
+	if (!AContext->User) {
+		AResponse->RaiseUnauthorized("Token invÃ¡lido ou expirado");
+		return;
+	}
 
+	if(!AContext->User->Groups->Contains("admin")){
+		AResponse->RaiseUnauthorized("Voce nao tem permissÃ£o para acessar esse recurso");
+		return;
+	}
 
-	 try{
+	try{
 		TJSONObject* JsonObj;
 
 		if (!ARequest->Body->TryGetObject(JsonObj)){
-			AResponse->RaiseBadRequest("JSON inválido.");
+			AResponse->RaiseBadRequest("JSON invï¿½lido.");
 			return;
 		}
 
@@ -112,47 +117,67 @@ void ProductsResourceU::PostProduct(TEndpointContext* AContext, TEndpointRequest
 		query->ExecSQL();
 
 		AResponse->Body->SetValue(new TJSONString("Produto adicionado com sucesso!"),true);
-	 }catch (Exception& E) {
+	}catch (Exception& E) {
 		AResponse->RaiseBadRequest("Error", E.Message);
-	 }
+	}
 
 }
 
 void ProductsResourceU::PutProduct(TEndpointContext* AContext, TEndpointRequest* ARequest, TEndpointResponse* AResponse){
-	 try{
-		 TJSONObject* JsonObj;
+	if (!AContext->User) {
+		AResponse->RaiseUnauthorized("Token invÃ¡lido ou expirado");
+		return;
+	}
 
-		 if (!ARequest->Body->TryGetObject(JsonObj)){
-			AResponse->RaiseBadRequest("JSON inválido.");
-			return;
-		 }
-
-		 int productId = ARequest->Params->Values["id"].ToIntDef(0);
-		 if(productId == 0){
-			AResponse->RaiseBadRequest("ID não informado");
-			return;
-		 }
-		 std::unique_ptr<TFDQuery> query(new TFDQuery(nullptr));
-		 query->Connection = TDatabase::GetCon();
-		 query->SQL->Text = "UPDATE products SET name = :name, price = :price, quantity = :quantity, units = :units WHERE id = :id";
-		 query->ParamByName("name")->AsString = JsonObj->GetValue("name")->Value();;
-		 query->ParamByName("price")->AsFloat = JsonObj->GetValue("price")->AsType<double>();
-		 query->ParamByName("quantity")->AsInteger =JsonObj->GetValue("quantity")->AsType<int>();
-		 query->ParamByName("units")->AsString =  JsonObj->GetValue("units")->Value();
-		 query->ParamByName("id")->AsInteger = productId;
-		 query->ExecSQL();
-
-		 AResponse->Body->SetValue(new TJSONString("Produto atualizado com sucesso"), true);
-	 }catch (Exception& E) {
-		AResponse->RaiseBadRequest("Error", E.Message);
-	 }
-}
-
-void ProductsResourceU::DeleteProduct(TEndpointContext* AContext, TEndpointRequest* ARequest, TEndpointResponse* AResponse)
-{
+	if(!AContext->User->Groups->Contains("admin")){
+		AResponse->RaiseUnauthorized("Voce nao tem permissÃ£o para acessar esse recurso");
+		return;
+	}
 	int productId = ARequest->Params->Values["id"].ToIntDef(0);
 	if(productId == 0){
-		AResponse->RaiseBadRequest("ID não informado");
+		 AResponse->RaiseBadRequest("ID nÃ£o informado");
+		 return;
+	}
+	try{
+		TJSONObject* JsonObj;
+
+		if (!ARequest->Body->TryGetObject(JsonObj)){
+			AResponse->RaiseBadRequest("JSON invï¿½lido.");
+			return;
+		}
+
+
+		std::unique_ptr<TFDQuery> query(new TFDQuery(nullptr));
+		query->Connection = TDatabase::GetCon();
+		query->SQL->Text = "UPDATE products SET name = :name, price = :price, quantity = :quantity, units = :units WHERE id = :id";
+		query->ParamByName("name")->AsString = JsonObj->GetValue("name")->Value();;
+		query->ParamByName("price")->AsFloat = JsonObj->GetValue("price")->AsType<double>();
+		query->ParamByName("quantity")->AsInteger =JsonObj->GetValue("quantity")->AsType<int>();
+		query->ParamByName("units")->AsString =  JsonObj->GetValue("units")->Value();
+		query->ParamByName("id")->AsInteger = productId;
+		query->ExecSQL();
+
+		AResponse->Body->SetValue(new TJSONString("Produto atualizado com sucesso"), true);
+	}catch (Exception& E) {
+		AResponse->RaiseBadRequest("Error", E.Message);
+	}
+}
+
+void ProductsResourceU::DeleteProduct(TEndpointContext* AContext, TEndpointRequest* ARequest, TEndpointResponse* AResponse){
+
+	if (!AContext->User) {
+		AResponse->RaiseUnauthorized("Token invÃ¡lido ou expirado");
+		return;
+	}
+
+	if(!AContext->User->Groups->Contains("admin")){
+		AResponse->RaiseUnauthorized("Voce nao tem permissÃ£o para acessar esse recurso");
+		return;
+	}
+
+	int productId = ARequest->Params->Values["id"].ToIntDef(0);
+	if(productId == 0){
+		AResponse->RaiseBadRequest("ID nÃ£o informado");
 		return;
 	}
 	try{
@@ -161,11 +186,6 @@ void ProductsResourceU::DeleteProduct(TEndpointContext* AContext, TEndpointReque
 		query->SQL->Text = "DELETE from products WHERE id = :id";
 		query->ParamByName("id")->AsInteger = productId;
 		query->ExecSQL();
-//		if (query->IsEmpty())
-//        {
-//            AResponse->RaiseNotFound("Produto não encontrado.");
-//            return;
-//		}
 
 		AResponse->Body->SetValue(new TJSONString("Produto removido com sucesso"), true);
 
@@ -179,35 +199,20 @@ static void Register()
 	std::unique_ptr<TEMSResourceAttributes> attributes(new TEMSResourceAttributes());
 	attributes->ResourceName = "products";
 
+    // Suffix para GET individual
+    attributes->ResourceSuffix["GetProduct"] = "{id}";
 
-//	EndPointRequestParameterAttribute* PathId = new EndPointRequestParameterAttribute(
-//		TAPIDocParameter::TParameterIn::Path,
-//		"id",
-//		"ID do produto a ser buscado",
-//		true,
-//        TAPIDoc::TPrimitiveType::spInteger,
-//        TAPIDoc::TPrimitiveFormat::None,
-//        TAPIDoc::TPrimitiveType::spInteger,
-//        "",
-//        ""
-//	);
+    // Suffix para PUT/UPDATE
+    attributes->ResourceSuffix["PutProduct"] = "{id}";
 
-	EndPointRequestParameterAttribute* productBody = new EndPointRequestParameterAttribute(
-		TAPIDocParameter::TParameterIn::Body,
-		"Produto",
-		"",
-		true,
-		TAPIDoc::TPrimitiveType::spString,
-		TAPIDoc::TPrimitiveFormat::None,
-		TAPIDoc::TPrimitiveType::spString,
-		"",
-		""
-	);
-	attributes->AddRequestParameter("POST", productBody);
-//    attributes->AddRequestParameter("GET", PathId);
-	attributes->ResourceSuffix["GetProduct"] = "{id}";
-	attributes->ResourceSuffix["PutProduct"] = "{id}";
-	attributes->ResourceSuffix["DeleteProduct"] = "{id}";
+    // Suffix para DELETE
+    attributes->ResourceSuffix["DeleteProduct"] = "{id}";
+
+    // Endpoints para POST e PUT
+    attributes->EndPointName["POST"] = "AddProduct";
+	attributes->EndPointName["PUT"] = "UpdateProduct";
+    attributes->EndPointName["DELETE"] = "DeleteProduct";
+
 	RegisterResource(__typeinfo(ProductsResourceU), attributes.release());
 }
 
