@@ -3,10 +3,10 @@ import ProductsPage from "../pages/products";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Dashboard Admin" },
+    { title: "Produtos" },
     {
       name: "description",
-      content: "Dashboard para o admin gerenciar os produtos",
+      content: "Seção para adicionar, remover, atualizar e ler produtos",
     },
   ];
 }

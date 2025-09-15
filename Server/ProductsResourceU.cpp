@@ -46,9 +46,9 @@ void ProductsResourceU::GetAllProducts(TEndpointContext* AContext, TEndpointRequ
             return;
 		}
 		AResponse->Body->SetValue(jsonArray,true);
-		}catch(Exception& E){
-				   AResponse->RaiseBadRequest("Error", E.Message);
-		}
+	}catch(Exception& E){
+	   AResponse->RaiseBadRequest("Error", E.Message);
+	}
 
 }
 
@@ -57,7 +57,7 @@ void ProductsResourceU::GetProduct(TEndpointContext* AContext, TEndpointRequest*
 
     int productId = ARequest->Params->Values["id"].ToIntDef(0);
 	if(productId == 0){
-		AResponse->RaiseBadRequest("ID nao informado");
+		AResponse->RaiseBadRequest("ID do produto nao informado");
 		return;
 	}
 
@@ -82,7 +82,7 @@ void ProductsResourceU::GetProduct(TEndpointContext* AContext, TEndpointRequest*
 
 		AResponse->Body->SetValue(JsonObj, true);
 
-	}   catch(Exception& E){
+	}catch(Exception& E){
                 AResponse->RaiseBadRequest("Error",E.Message);
 	}
 }

@@ -56,3 +56,5 @@ Desenvolver um sistema simples de Cadastro de Produtos com operações de CRUD (
 2. `npm install`
 
 3. `npm run dev`
+
+- Acesse http://localhost:5132/login e digite admin como usuario e senha para acessar o painel de admin e poder criar usuarios

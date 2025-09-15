@@ -3,10 +3,10 @@ import UsersPage from "../pages/users";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Dashboard Admin" },
+    { title: "Usuario" },
     {
       name: "description",
-      content: "Dashboard para o admin gerenciar os produtos",
+      content: "Seção para adicionar, remover, atualizar e ler usuarios",
     },
   ];
 }
