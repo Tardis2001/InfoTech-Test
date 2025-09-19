@@ -38,6 +38,7 @@ type ProductFormValues = z.infer<typeof productSchema>;
 export default function ProductsPage() {
   const [loading, setLoading] = useState(false);
   const [product, setProduct] = useState<Product[]>([]);
+  const [searchId, setSearchId] = useState<number>();
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
   });
@@ -66,6 +67,29 @@ export default function ProductsPage() {
       setLoading(false);
     }
   }
+  const fetchProductById = async (id: number) => {
+    try {
+      const res = await fetch(`http://localhost:8080/products/${id}`, {
+        method: "GET",
+      });
+
+      if (!res.ok) {
+        throw new Error("Produto não encontrado");
+      }
+
+      const data = await res.json();
+      const mappedProducts: Product = {
+        id: data.id,
+        name: data.name,
+        price: data.price,
+        quantity: data.quantity,
+        units: data.units,
+      };
+      setProduct([mappedProducts]);
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
   const fetchData = async () => {
     try {
       const res = await fetch("http://localhost:8080/products", {
@@ -75,15 +99,14 @@ export default function ProductsPage() {
       console.log(data);
       if (!res.ok) throw new Error("Falha em adicionar o produto");
 
-      const mappedProducts: Product[] = data.map((item: any) => ({
+      const mappedProduct: Product = data.map((item: any) => ({
         id: item.id,
         name: item.name,
         price: item.price,
         quantity: item.quantity,
         units: item.units,
       }));
-
-      setProduct(mappedProducts);
+      setProduct(mappedProduct);
     } catch (err: any) {
       toast.error(err.message);
     } finally {
@@ -91,9 +114,10 @@ export default function ProductsPage() {
     }
   };
   useEffect(() => {
-    setLoading(true);
-
-    fetchData();
+    if (!searchId) {
+      setLoading(true);
+      fetchData();
+    }
   }, []);
 
   async function handleDelete(productToDelete: Product) {
@@ -262,6 +286,24 @@ export default function ProductsPage() {
               </CardContent>
             </Card>
             <div className="w-full max-w-5xl">
+              <div className="flex gap-2 mb-4">
+                <Input
+                  type="text"
+                  placeholder="Digite o ID do produto"
+                  onChange={(e) => setSearchId(Number(e.target.value))}
+                />
+                <Button onClick={() => fetchProductById(searchId)}>
+                  Pesquisar
+                </Button>
+                <Button
+                  onClick={() => {
+                    fetchData();
+                    setSearchId(undefined);
+                  }}
+                >
+                  Clear
+                </Button>
+              </div>
               <DataTable
                 data={product}
                 onDelete={(product) => handleDelete(product)}

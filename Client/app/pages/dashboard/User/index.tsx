@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import type { Button } from "~/components/ui/button";
+import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import type { Product } from "app/types";
 import { toast } from "sonner";
@@ -22,6 +22,8 @@ export default function dashboardUser() {
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>();
+  const [searchId, setSearchId] = useState<number>();
+
   let countProds = 0;
   useEffect(() => {
     const token = localStorage.getItem("sessionToken");
@@ -30,6 +32,30 @@ export default function dashboardUser() {
     }
     fetchData();
   }, [navigate]);
+  const fetchProductById = async (id: number) => {
+    try {
+      const res = await fetch(`http://localhost:8080/products/${id}`, {
+        method: "GET",
+      });
+
+      if (!res.ok) {
+        throw new Error("Produto não encontrado");
+      }
+
+      const data = await res.json();
+      const mappedProducts: Product = {
+        id: data.id,
+        name: data.name,
+        price: data.price,
+        quantity: data.quantity,
+        units: data.units,
+      };
+      setProducts([mappedProducts]);
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
   const fetchData = async () => {
     setLoading(true);
     try {
@@ -59,7 +85,12 @@ export default function dashboardUser() {
     localStorage.removeItem("sessionToken");
     navigate("/login");
   };
-
+  useEffect(() => {
+    if (!searchId) {
+      setLoading(true);
+      fetchData();
+    }
+  }, []);
   return (
     <SidebarProvider>
       {" "}
@@ -79,7 +110,24 @@ export default function dashboardUser() {
               </CardContent>
             </Card>
           </div>
-
+          <div className="flex gap-2 mb-4">
+            <Input
+              type="text"
+              placeholder="Digite o ID do produto"
+              onChange={(e) => setSearchId(Number(e.target.value))}
+            />
+            <Button onClick={() => fetchProductById(searchId)}>
+              Pesquisar
+            </Button>
+            <Button
+              onClick={() => {
+                fetchData();
+                setSearchId(undefined);
+              }}
+            >
+              Clear
+            </Button>
+          </div>
           <Table>
             <TableHeader>
               <TableRow>
